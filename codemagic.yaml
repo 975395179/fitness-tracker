@@ -1,1 +1,61 @@
+workflows:
+  ios-unsigned:
+    name: iOS Unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
 
+    environment:
+      xcode: latest
+
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          set -e
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
+      - name: Generate Xcode project
+        script: |
+          set -e
+          xcodegen generate
+          ls -la *.xcodeproj
+
+      - name: Build unsigned .app
+        script: |
+          set -e
+          PROJECT=$(ls -d *.xcodeproj | head -1)
+          SCHEME=$(basename "$PROJECT" .xcodeproj)
+
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            MARKETING_VERSION="1.0" \
+            CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}" \
+            2>&1 | tee xcodebuild.log
+
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "APP_PATH=$APP_PATH"
+          test -n "$APP_PATH"
+
+      - name: Package unsigned IPA
+        script: |
+          set -e
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry unsigned.ipa Payload
+          ls -lh unsigned.ipa
+
+    artifacts:
+      - unsigned.ipa
+      - xcodebuild.log

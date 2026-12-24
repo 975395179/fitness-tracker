@@ -23,16 +23,19 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-      - path: Resources
-        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fitness.tracker
+        # 关键：明确指定可执行文件名称与 Product Name 保持一致
+        PRODUCT_NAME: FitnessTracker
+        EXECUTABLE_NAME: FitnessTracker
+        INFOPLIST_KEY_CFBundleDisplayName: 健身饮食记录
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
     info:
       path: Support/Info.plist
       properties:
         CFBundleDisplayName: 健身饮食记录
+        CFBundleExecutable: FitnessTracker
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:

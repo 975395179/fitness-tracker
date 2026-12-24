@@ -1,79 +1,40 @@
-# XcodeGen 工程定义。
-# 仓库里不存 .xcodeproj —— CI 每次用 `xcodegen generate` 现生成，这样 Windows 上也能改工程配置。
-# 常改的两个地方：PRODUCT_BUNDLE_IDENTIFIER、CFBundleDisplayName。
-name: MyApp
-
+name: FitnessTracker
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.fitness
   deploymentTarget:
-    iOS: "15.0"          # 目标：iOS 15 及以上的巨魔机
+    iOS: "15.0"
   createIntermediateGroups: true
-  groupSortPosition: top
-  generateEmptyDirectories: true
 
 settings:
   base:
-    SWIFT_VERSION: "5.0"                 # 不启用 Swift 6 严格并发，省掉一堆无谓报错
+    SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "15.0"
-    TARGETED_DEVICE_FAMILY: "1"          # 只 iPhone；要 iPad 改成 "1,2"
+    TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
-    ENABLE_BITCODE: "NO"
-    SWIFT_STRICT_CONCURRENCY: minimal
-    # 全流程不做签名：巨魔（TrollStore）安装时会用自己的 ldid 重签。
     CODE_SIGN_IDENTITY: ""
     CODE_SIGNING_REQUIRED: "NO"
     CODE_SIGNING_ALLOWED: "NO"
     DEVELOPMENT_TEAM: ""
 
 targets:
-  MyApp:
+  FitnessTracker:
     type: application
     platform: iOS
     sources:
       - path: Sources
+      - path: Resources
+        buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.myapp
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_BUNDLE_IDENTIFIER: com.fitness.tracker
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
     info:
       path: Support/Info.plist
       properties:
-        CFBundleDisplayName: MyApp
+        CFBundleDisplayName: 健身饮食记录
         LSRequiresIPhoneOS: true
-        UILaunchScreen: {}                       # iOS 14+ 必须有，否则界面被上下黑边压缩
-        UIApplicationSceneManifest:
-          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
-
-  MyAppTests:
-    type: bundle.unit-test
-    platform: iOS
-    sources:
-      - path: Tests
-    dependencies:
-      - target: MyApp
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.myapp.tests
-        GENERATE_INFOPLIST_FILE: "YES"
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/MyApp.app/MyApp"
-        BUNDLE_LOADER: "$(TEST_HOST)"
-
-schemes:
-  MyApp:
-    build:
-      targets:
-        MyApp: all
-        MyAppTests: [test]
-    run:
-      config: Debug
-    test:
-      config: Debug
-      gatherCoverageData: false
-      targets:
-        - MyAppTests
-    archive:
-      config: Release

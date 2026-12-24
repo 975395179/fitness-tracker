@@ -1,0 +1,23 @@
+[
+  {"name":"杠铃卧推","muscle":"胸","equipment":"杠铃"},
+  {"name":"哑铃卧推","muscle":"胸","equipment":"哑铃"},
+  {"name":"上斜哑铃卧推","muscle":"胸","equipment":"哑铃"},
+  {"name":"双杠臂屈伸","muscle":"胸","equipment":"自重"},
+  {"name":"深蹲","muscle":"腿","equipment":"杠铃"},
+  {"name":"腿举","muscle":"腿","equipment":"器械"},
+  {"name":"罗马尼亚硬拉","muscle":"腿","equipment":"杠铃"},
+  {"name":"腿弯举","muscle":"腿","equipment":"器械"},
+  {"name":"传统硬拉","muscle":"背","equipment":"杠铃"},
+  {"name":"引体向上","muscle":"背","equipment":"自重"},
+  {"name":"杠铃划船","muscle":"背","equipment":"杠铃"},
+  {"name":"高位下拉","muscle":"背","equipment":"器械"},
+  {"name":"坐姿划船","muscle":"背","equipment":"器械"},
+  {"name":"杠铃肩推","muscle":"肩","equipment":"杠铃"},
+  {"name":"哑铃肩推","muscle":"肩","equipment":"哑铃"},
+  {"name":"侧平举","muscle":"肩","equipment":"哑铃"},
+  {"name":"杠铃弯举","muscle":"臂","equipment":"杠铃"},
+  {"name":"哑铃弯举","muscle":"臂","equipment":"哑铃"},
+  {"name":"绳索三头下压","muscle":"臂","equipment":"绳索"},
+  {"name":"仰卧起坐","muscle":"核心","equipment":"自重"},
+  {"name":"平板支撑","muscle":"核心","equipment":"自重"}
+]

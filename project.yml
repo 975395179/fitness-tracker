@@ -22,20 +22,21 @@ targets:
     type: application
     platform: iOS
     sources:
+      # 明确将 Sources 目录作为编译源文件
       - path: Sources
+        buildPhase: sources
+      # 明确将 Resources 目录作为资源文件
+      - path: Resources
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fitness.tracker
-        # 关键：明确指定可执行文件名称与 Product Name 保持一致
-        PRODUCT_NAME: FitnessTracker
-        EXECUTABLE_NAME: FitnessTracker
-        INFOPLIST_KEY_CFBundleDisplayName: 健身饮食记录
-        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        # 移除 PRODUCT_NAME 和 EXECUTABLE_NAME 的硬编码，让 Xcode 使用默认推导
     info:
       path: Support/Info.plist
       properties:
         CFBundleDisplayName: 健身饮食记录
-        CFBundleExecutable: FitnessTracker
+        CFBundleExecutable: $(EXECUTABLE_NAME)
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:

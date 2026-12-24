@@ -20,6 +20,7 @@ workflows:
           set -e
           xcodegen generate
           ls -la *.xcodeproj
+          xcodebuild -list -project *.xcodeproj
 
       - name: Build unsigned .app
         script: |
@@ -46,15 +47,35 @@ workflows:
           echo "APP_PATH=$APP_PATH"
           test -n "$APP_PATH"
 
+      - name: Verify executable and Info.plist
+        script: |
+          set -e
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "--- .app 内容 ---"
+          ls -la "$APP_PATH"
+          echo "--- 检查可执行文件 ---"
+          EXEC_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP_PATH/Info.plist")
+          echo "CFBundleExecutable = $EXEC_NAME"
+          if [ -f "$APP_PATH/$EXEC_NAME" ]; then
+            echo "✅ 可执行文件存在: $APP_PATH/$EXEC_NAME"
+            ls -lh "$APP_PATH/$EXEC_NAME"
+          else
+            echo "❌ 错误：找不到可执行文件 $EXEC_NAME"
+            echo "--- 搜索整个 build 目录里的文件 ---"
+            find build -type f | head -50
+            exit 1
+          fi
+
       - name: Package unsigned IPA
         script: |
           set -e
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
-          rm -rf Payload
+          rm -rf Payload unsigned.ipa
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -qry unsigned.ipa Payload
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload unsigned.ipa
           ls -lh unsigned.ipa
+          unzip -l unsigned.ipa | head -30
 
     artifacts:
       - unsigned.ipa
